@@ -30,7 +30,6 @@ from flip_cli import (
 
 DEFAULT_FL2_PATH = os.path.expanduser("~/.local/share/bolt-launcher/.runelite/flipper2")
 
-
 def _auto_discover_fu_path() -> Optional[str]:
     env_override = os.environ.get("FLIPPING_UTILITIES_PATH")
     if env_override and os.path.exists(env_override):
@@ -40,7 +39,6 @@ def _auto_discover_fu_path() -> Optional[str]:
             return p
     return None
 
-
 def _auto_discover_flipper2_path() -> Optional[str]:
     env = os.environ.get("FLIPPER2_PATH")
     if env and os.path.isdir(env):
@@ -48,7 +46,6 @@ def _auto_discover_flipper2_path() -> Optional[str]:
     if os.path.isdir(DEFAULT_FL2_PATH):
         return DEFAULT_FL2_PATH
     return None
-
 
 def _style_change(current: int | float, previous: Optional[int | float], *, positive_good: bool, abbreviate: bool) -> Text:
     value_txt = format_gp(current, abbreviate=abbreviate)
@@ -63,15 +60,12 @@ def _style_change(current: int | float, previous: Optional[int | float], *, posi
     arrow = "▲" if is_positive else "▼"
     return Text(f"{value_txt} {arrow}", style=style)
 
-
 def _style_plain(value: int | float, *, abbreviate: bool) -> Text:
     return Text(format_gp(value, abbreviate=abbreviate))
 
-
 def _style_percent(pct: float) -> Text:
     style = "green" if pct >= 1.0 else ("yellow" if pct >= 0.3 else "red")
-    return Text(f"{pct:.2f}%", style=style)
-
+    return Text(f"{pct:.2f}%%", style=style)
 
 def _style_remaining(remaining: Optional[int], buy_limit: Optional[int]) -> Text:
     if remaining is None or buy_limit is None or buy_limit <= 0:
@@ -79,7 +73,6 @@ def _style_remaining(remaining: Optional[int], buy_limit: Optional[int]) -> Text
     ratio = remaining / max(1, buy_limit)
     style = "green" if ratio >= 0.5 else ("yellow" if ratio >= 0.2 else "red")
     return Text(str(remaining), style=style)
-
 
 def _read_gp_from_file(path: Optional[str]) -> Optional[int]:
     if not path:
@@ -98,7 +91,6 @@ def _read_gp_from_file(path: Optional[str]) -> Optional[int]:
         return None
     except Exception:
         return None
-
 
 def build_table(suggestions: List[Suggestion], *, full_gp: bool, prev: Dict[int, Suggestion], current_gp: Optional[int]) -> Panel:
     abbr_prices = not full_gp
@@ -143,16 +135,21 @@ def build_table(suggestions: List[Suggestion], *, full_gp: bool, prev: Dict[int,
     )
     return Panel(table, title=title, subtitle=subtitle, border_style="blue", expand=True)
 
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Live TUI for OSRS flipping suggestions")
     parser.add_argument("--budget", type=str, required=True, help="Budget (e.g. 50m, 900k)")
     parser.add_argument("--top", type=int, default=30, help="Number of initial items to watch (default 30)")
     parser.add_argument("--interval", type=float, default=10.0, help="Refresh seconds (default 10)")
-    parser.add_argument("--full-gp", action="store_true", default=True, help="Full GP integers for prices/profits (default on)")
-    parser.add_argument("--ua", type=str, default=os.environ.get("WIKI_USER_AGENT", "ge-track/0.1 (+https://github.com/)"))
+    full_gp_group = parser.add_mutually_exclusive_group()
+    full_gp_group.add_argument("--full-gp", dest="full_gp", action="store_true", help="Full GP integers for prices/profits (default on)")
+    full_gp_group.add_argument("--no-full-gp", dest="full_gp", action="store_false", help="Disable full GP integers for prices/profits")
+    parser.set_defaults(full_gp=True)
+    parser.add_argument("--ua", type=str, default=os.environ.get("WIKI_USER_AGENT", "ge-track/0.1 (+https://github.com/)") )
     parser.add_argument("--gp-file", type=str, default=None, help="Optional JSON file with current gp (keys: gp_available/gp/coins)")
-    parser.add_argument("--auto-add", action="store_true", default=True, help="Auto-add new top items on refresh without removing existing ones (default on)")
+    auto_add_group = parser.add_mutually_exclusive_group()
+    auto_add_group.add_argument("--auto-add", dest="auto_add", action="store_true", help="Auto-add new top items on refresh (default on)")
+    auto_add_group.add_argument("--no-auto-add", dest="auto_add", action="store_false", help="Disable auto-add of new top items on refresh")
+    parser.set_defaults(auto_add=True)
     parser.add_argument("--auto-add-top", type=int, default=50, help="How many new top items to consider for auto-add each tick (default 50)")
     parser.add_argument("--max-watch", type=int, default=100, help="Maximum items to keep in the watch list (default 100)")
     args, unknown = parser.parse_known_args()
@@ -294,7 +291,6 @@ def main() -> None:
                 prev = {s.item_id: s for s in rows}
             except KeyboardInterrupt:
                 break
-
 
 if __name__ == "__main__":
     main()
